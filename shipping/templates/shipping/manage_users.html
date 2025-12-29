@@ -1,0 +1,112 @@
+{% extends 'shipping/base.html' %}
+
+{% block content %}
+<style>
+    .user-card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+    .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+    .admin-type { background: #fee2e2; color: #991b1b; } /* مدير */
+    .auditor-type { background: #fef3c7; color: #92400e; } /* مراجع */
+    .staff-type { background: #e0f2fe; color: #075985; } /* مستخدم */
+    .btn-action { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+</style>
+
+<div class="main-wrapper">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="user-card">
+                <h4 id="formTitle" class="mb-4"><i class="fa-solid fa-user-plus text-warning"></i> إضافة مستخدم</h4>
+                <form method="post" id="userForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" id="user_id">
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">اسم المستخدم</label>
+                        <input type="text" name="username" id="username" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">البريد الإلكتروني</label>
+                        <input type="email" name="email" id="email" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">كلمة المرور</label>
+                        <input type="password" name="password" id="password" class="form-control" placeholder="اتركه فارغاً عند التعديل">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">نوع الصلاحية</label>
+                        <select name="role" id="role" class="form-select" required>
+                            <option value="user">مستخدم عادي</option>
+                            <option value="auditor">مراجع حسابات</option>
+                            <option value="admin">مدير نظام (كامل الصلاحيات)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">حفظ البيانات</button>
+                    <button type="button" onclick="resetUserForm()" class="btn btn-light w-100 mt-2 py-2 fw-bold no-print">إلغاء</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="user-card p-0 overflow-hidden">
+                <div class="bg-light p-3 border-bottom fw-bold">المستخدمين الحاليين</div>
+                <table class="table table-hover mb-0 text-center">
+                    <thead class="table-light small">
+                        <tr>
+                            <th>المستخدم</th>
+                            <th>الصلاحية</th>
+                            <th>تاريخ الإضافة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users_list %}
+                        <tr>
+                            <td><strong>{{ u.username }}</strong><br><small>{{ u.email }}</small></td>
+                            <td>
+                                {% if u.is_superuser %}
+                                    <span class="status-badge admin-type">مدير نظام</span>
+                                {% elif u.is_staff %}
+                                    <span class="status-badge auditor-type">مراجع حسابات</span>
+                                {% else %}
+                                    <span class="status-badge staff-type">مستخدم عادي</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">{{ u.date_joined|date:"Y-m-d" }}</td>
+                            <td>
+                                <button class="btn btn-outline-primary btn-action" 
+                                        onclick="editUser('{{ u.id }}', '{{ u.username }}', '{{ u.email }}', 
+                                        '{% if u.is_superuser %}admin{% elif u.is_staff %}auditor{% else %}user{% endif %}')">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <a href="{% url 'delete_user' u.id %}" class="btn btn-outline-danger btn-action" 
+                                   onclick="return confirm('هل أنت متأكد من حذف هذا المستخدم؟')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function editUser(id, username, email, role) {
+        document.getElementById('formTitle').innerHTML = '<i class="fa-solid fa-user-pen text-primary"></i> تعديل بيانات المستخدم';
+        document.getElementById('user_id').value = id;
+        document.getElementById('username').value = username;
+        document.getElementById('email').value = email;
+        document.getElementById('role').value = role;
+        document.getElementById('password').required = false;
+        window.scrollTo(0, 0);
+    }
+
+    function resetUserForm() {
+        document.getElementById('formTitle').innerHTML = '<i class="fa-solid fa-user-plus text-warning"></i> إضافة مستخدم جديد';
+        document.getElementById('userForm').reset();
+        document.getElementById('user_id').value = '';
+        document.getElementById('password').required = true;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+name: almarri_app
+description: "تطبيق المري للشحن - الربط مع جانغو"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # إضافة مكتبة الاتصال بالسيرفر
+  http: ^1.1.0
+  image_picker: ^1.0.4
+  google_fonts: ^6.1.0
+  shared_preferences: ^2.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
+  sqflite: ^2.3.0
+  path: ^1.8.3
+  connectivity_plus: ^6.0.0
+
+flutter_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/logo.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/

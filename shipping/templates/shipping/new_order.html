@@ -1,0 +1,865 @@
+{% extends 'shipping/base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --color-primary: #1e293b;
+        --color-primary-dark: #0f172a;
+        --color-secondary: #3b82f6;
+        --color-gold: #FFD700;
+        /* Golden Yellow */
+        --color-gold-hover: #eab308;
+        --color-bg: #f1f5f9;
+        --color-surface: #ffffff;
+        --color-border: #e2e8f0;
+        --color-text-main: #334155;
+        --color-text-muted: #64748b;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --radius-lg: 16px;
+        --radius-md: 12px;
+    }
+
+    body {
+        background-color: var(--color-bg) !important;
+        font-family: 'Tajawal', sans-serif;
+        color: var(--color-text-main);
+        direction: rtl;
+    }
+
+    .main-wrapper {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    /* --- Search Bar --- */
+    .archive-search-box {
+        position: relative;
+        margin-bottom: 30px;
+        z-index: 50;
+    }
+
+    .archive-input {
+        width: 100%;
+        padding: 18px 60px 18px 25px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+        font-size: 16px;
+        font-weight: 500;
+        background: white;
+        transition: 0.3s ease;
+    }
+
+    .archive-input:focus {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        border-color: var(--color-secondary);
+    }
+
+    .search-icon {
+        position: absolute;
+        right: 25px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--color-text-muted);
+        font-size: 20px;
+    }
+
+    /* --- Main Card --- */
+    .form-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid white;
+        overflow: hidden;
+    }
+
+    /* --- Header --- */
+    .card-header-pro {
+        background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+        padding: 25px 40px;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header-title h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        letter-spacing: -0.5px;
+    }
+
+    .header-icon-box {
+        width: 45px;
+        height: 45px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-gold);
+        font-size: 20px;
+    }
+
+    /* --- Toolbar --- */
+    .action-toolbar {
+        background: #f8fafc;
+        padding: 15px 40px;
+        display: none;
+        gap: 15px;
+        border-bottom: 1px solid var(--color-border);
+        align-items: center;
+        animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .btn-tool {
+        padding: 10px 20px;
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1px solid var(--color-border);
+        background: white;
+        color: var(--color-text-main);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: 0.2s;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-tool:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--color-secondary);
+        color: var(--color-secondary);
+    }
+
+    .btn-tool.delete {
+        color: #ef4444;
+        border-color: #fee2e2;
+        background: #fef2f2;
+    }
+
+    .btn-tool.delete:hover {
+        background: #fee2e2;
+        border-color: #ef4444;
+    }
+
+    /* --- Body & Sections --- */
+    .card-body-pro {
+        padding: 40px;
+    }
+
+    .section-card {
+        background: #ffffff;
+        border: 1px solid var(--color-border);
+        border-radius: 20px;
+        padding: 25px;
+        height: 100%;
+        position: relative;
+        transition: 0.3s;
+    }
+
+    .section-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: var(--shadow-md);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px dashed var(--color-border);
+    }
+
+    .section-icon {
+        width: 36px;
+        height: 36px;
+        background: #eff6ff;
+        color: var(--color-secondary);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--color-primary);
+    }
+
+    /* --- Forms --- */
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--color-text-muted);
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: var(--radius-md);
+        background: #f8fafc;
+        font-weight: 600;
+        font-size: 14px;
+        transition: 0.2s;
+        color: var(--color-primary);
+    }
+
+    .form-input:focus {
+        border-color: var(--color-secondary);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        outline: none;
+    }
+
+    .shipment-status-select {
+        border-color: var(--color-gold);
+        background: #fffbeb;
+    }
+
+    .shipment-status-select:focus {
+        border-color: var(--color-gold-hover);
+        box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.2);
+    }
+
+    /* --- File Upload --- */
+    .file-upload-box {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        background: #f8fafc;
+        padding: 10px;
+        border-radius: var(--radius-md);
+        border: 2px dashed #cbd5e1;
+        transition: 0.2s;
+    }
+
+    .file-upload-box:hover {
+        border-color: var(--color-secondary);
+        background: #eff6ff;
+    }
+
+    .btn-cam {
+        background: var(--color-primary);
+        color: white;
+        border: none;
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 18px;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-cam:hover {
+        background: var(--color-secondary);
+        transform: scale(1.05);
+    }
+
+    /* --- Financial Panel --- */
+    .financial-panel {
+        background: linear-gradient(135deg, var(--color-primary), #334155);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        box-shadow: var(--shadow-lg);
+        relative: relative;
+        overflow: hidden;
+    }
+
+    .financial-panel::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 60%);
+        pointer-events: none;
+    }
+
+    .financial-field label {
+        color: #94a3b8 !important;
+        font-size: 13px;
+    }
+
+    .financial-input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        font-size: 18px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .financial-input:focus {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: white;
+    }
+
+    .rem-highlight {
+        background: var(--color-gold) !important;
+        color: var(--color-primary-dark) !important;
+        font-size: 24px !important;
+        font-weight: 900 !important;
+        border: none !important;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* --- Action Buttons --- */
+    .save-btn {
+        width: 100%;
+        padding: 20px;
+        background: linear-gradient(135deg, var(--color-gold), var(--color-gold-hover));
+        color: var(--color-primary-dark);
+        border: none;
+        border-radius: var(--radius-lg);
+        font-size: 18px;
+        font-weight: 800;
+        cursor: pointer;
+        margin-top: 30px;
+        box-shadow: 0 10px 20px -5px rgba(255, 215, 0, 0.4);
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .save-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px -5px rgba(255, 215, 0, 0.5);
+    }
+
+    /* --- Dropdowns --- */
+    .suggestions-dropdown {
+        position: absolute;
+        background: white;
+        border-radius: var(--radius-md);
+        z-index: 1000;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--color-border);
+        max-height: 350px;
+        overflow-y: auto;
+        width: 100%;
+        top: 100%;
+        margin-top: 5px;
+        display: none;
+    }
+
+    .suggestion-item {
+        padding: 12px 20px;
+        border-bottom: 1px solid #f1f5f9;
+        cursor: pointer;
+        transition: 0.2s;
+        font-size: 14px;
+    }
+
+    .suggestion-item:hover {
+        background: #f8fafc;
+        padding-right: 25px;
+        color: var(--color-secondary);
+    }
+
+    .suggestion-item strong {
+        color: var(--color-primary);
+    }
+
+    /* --- Utility --- */
+    .view-link {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--color-secondary);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 8px;
+    }
+
+    .view-link:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="main-wrapper">
+    <!-- Search Bar -->
+    <div class="archive-search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="archiveSearch" class="archive-input"
+            placeholder="بحث شامل في الأرشيف (رقم البوليصة، الاسم، رقم الهاتف)...">
+
+        <div id="archiveDropdown" class="suggestions-dropdown">
+            <div id="defaultOrders">
+                <div
+                    style="padding: 15px 20px; background: #f8fafc; font-size: 12px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px;">
+                    أحدث العمليات</div>
+                {% for o in all_orders %}
+                <div class="suggestion-item" onclick="loadOrderData('{{ o.id }}')"
+                    style="display: flex; justify-content: space-between; align-items: center;">
+                    <div><span style="color:var(--color-secondary); font-weight:800;">#{{ o.order_number }}</span> <span
+                            style="color:#cbd5e1; margin:0 8px;">|</span> {{ o.sender_name }}</div>
+                    <span class="badge"
+                        style="background: {% if o.status == 'DELIVERED' %}#dcfce7; color:#166534{% else %}#fef9c3; color:#854d0e{% endif %}; padding: 4px 8px; border-radius: 6px; font-size: 11px;">{{
+                        o.get_status_display }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div id="searchResults"></div>
+        </div>
+    </div>
+
+    <form method="post" id="orderForm" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="order_id" id="order_id_field">
+
+        <div class="form-card">
+            <div class="card-header-pro">
+                <div class="header-title">
+                    <div class="header-icon-box"><i class="fa-solid fa-box-open"></i></div>
+                    <div>
+                        <h1 id="mainTitle">تسجيل شحنة جديدة</h1>
+                        <span style="font-size: 13px; opacity: 0.8; font-weight: 500;">أدخل بيانات الشحنة بدقة لضمان
+                            سلامة التوصيل</span>
+                    </div>
+                </div>
+                <!-- Badges -->
+                <div id="editBadge"
+                    style="background: #fffbeb; color: #b45309; padding: 8px 16px; border-radius: 20px; font-weight: 800; font-size: 13px; display: none; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <i class="fa-solid fa-pen-to-square"></i> وضع التعديل
+                </div>
+            </div>
+
+            <div id="actionToolbar" class="action-toolbar">
+                <button type="button" class="btn-tool" onclick="printReceipt()"><i class="fa-solid fa-print"></i> طباعة
+                    الفاتورة</button>
+                <div style="width: 1px; height: 20px; background: #cbd5e1; margin: 0 10px;"></div>
+                <button type="button" class="btn-tool" onclick="window.location.reload()"
+                    style="background: var(--color-primary); color: white; border: none;"><i
+                        class="fa-solid fa-plus"></i> طلب جديد</button>
+                <button type="button" class="btn-tool delete" onclick="deleteCurrent()" style="margin-right: auto;"><i
+                        class="fa-solid fa-trash-can"></i> حذف</button>
+            </div>
+
+            <div class="card-body-pro">
+                <div class="row g-4">
+                    <!-- Sender Column -->
+                    <div class="col-lg-4">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fa-solid fa-user-tag"></i></div>
+                                <div class="section-title">بيانات المرسل</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">رقم الهاتف</label>
+                                {{ form.sender_phone }}
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">اسم المرسل</label>
+                                {{ form.sender_name }}
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">صورة الهوية</label>
+                                <div class="file-upload-box">
+                                    {{ form.sender_id_image }}
+                                    <button type="button" class="btn-cam" onclick="openCamera('id_sender_id_image')"
+                                        title="التقاط صورة"><i class="fa-solid fa-camera"></i></button>
+                                </div>
+                                <a href="#" id="view_id_img" target="_blank" class="view-link" style="display:none;"><i
+                                        class="fa-solid fa-eye"></i> معاينة الصورة المرفقة</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Receiver Column -->
+                    <div class="col-lg-4">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                                <div class="section-title">المستلم والوجهة</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">رقم هاتف المستلم</label>
+                                {{ form.receiver_phone }}
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">اسم المستلم</label>
+                                {{ form.receiver_name }}
+                            </div>
+                            <div class="form-group position-relative">
+                                <label class="form-label">مدينة الوصول</label>
+                                <input type="text" name="destination_city" id="destInp" class="form-input"
+                                    placeholder="ابحث عن المدينة..." autocomplete="off">
+                                <div id="destList" class="suggestions-dropdown">
+                                    <div
+                                        style="padding: 10px; background: #f8fafc; font-size: 11px; font-weight: 800; color: #94a3b8;">
+                                        المدن الأكثر شيوعاً</div>
+                                    {% for c in top_cities %}<div class="suggestion-item" onclick="setCity('{{c}}')">📍
+                                        {{c}}</div>{% endfor %}
+                                    <div
+                                        style="padding: 10px; background: #f8fafc; font-size: 11px; font-weight: 800; color: #94a3b8; border-top: 1px solid #e2e8f0;">
+                                        باقي المدن</div>
+                                    {% for c in cities_list %}<div class="suggestion-item" onclick="setCity('{{c}}')">
+                                        {{c}}</div>{% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipment Details Column -->
+                    <div class="col-lg-4">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <div class="section-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                                <div class="section-title">تفاصيل الشحنة</div>
+                            </div>
+
+                            <div class="row g-2 form-group">
+                                <div class="col-6">
+                                    <label class="form-label">الفرع</label>
+                                    {{ form.source_branch }}
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">عدد القطع</label>
+                                    {{ form.packages_count }}
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">حالة الشحنة</label>
+                                <select name="status" id="id_status" class="form-input shipment-status-select">
+                                    <option value="RECEIVED">📦 تم الاستلام (في المخزن)</option>
+                                    <option value="DELIVERED">✅ تم التسليم للعميل</option>
+                                    <option value="CANCELLED">🚫 ملغي</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">صورة الشحنة</label>
+                                <div class="file-upload-box">
+                                    {{ form.shipment_image }}
+                                    <button type="button" class="btn-cam" onclick="openCamera('id_shipment_image')"
+                                        title="التقاط صورة"><i class="fa-solid fa-camera"></i></button>
+                                </div>
+                                <a href="#" id="view_ship_img" target="_blank" class="view-link"
+                                    style="display:none;"><i class="fa-solid fa-image"></i> معاينة الصورة</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financials & Submit -->
+                <div class="row g-4 mt-1">
+                    <div class="col-lg-7">
+                        <div class="section-card">
+                            <div class="section-header" style="border:none; margin:0; padding:0;">
+                                <div class="section-icon"><i class="fa-solid fa-file-lines"></i></div>
+                                <div class="section-title">وصف المحتويات والملاحظات</div>
+                            </div>
+                            <div class="mt-3">
+                                {{ form.content_description }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="financial-panel">
+                            <div class="row g-3 w-100 text-center align-items-end">
+                                <div class="col-6 financial-field">
+                                    <label class="form-label">إجمالي المبلغ</label>
+                                    {{ form.total_amount }}
+                                </div>
+                                <div class="col-6 financial-field">
+                                    <label class="form-label">المدفوع مقدماً</label>
+                                    {{ form.paid_amount }}
+                                </div>
+                                <div class="col-12 mt-4">
+                                    <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 15px;">
+                                        <label class="form-label text-white opacity-75 mb-2">المبلغ المتبقي
+                                            للتحصيل</label>
+                                        <input type="text" id="rem_calc" class="form-input rem-highlight" readonly
+                                            placeholder="0.00">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="saveBtn" class="save-btn">
+                    <i class="fa-solid fa-floppy-disk"></i> حفظ البيانات وإصدار الفاتورة
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Camera Modal -->
+<div id="cameraModal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.95); z-index:9000; justify-content:center; align-items:center;">
+    <div
+        style="background:white; padding:30px; border-radius:24px; width:90%; max-width:550px; text-align:center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+        <h4 class="mb-4" style="font-weight: 800; color: var(--color-primary);"><i class="fa-solid fa-camera"></i>
+            التقاط صورة</h4>
+        <div style="position: relative; border-radius: 20px; overflow: hidden; background: black; line-height: 0;">
+            <video id="cameraVideo" autoplay style="width:100%; transform: scaleX(-1);"></video>
+        </div>
+        <div style="margin-top:25px; display:flex; gap:15px;">
+            <button onclick="takePhoto()" class="save-btn" style="margin:0; padding:15px; flex:2; font-size: 16px;"> <i
+                    class="fa-solid fa-camera-shutter"></i> التقاط </button>
+            <button onclick="closeCamera()" class="btn-tool"
+                style="flex:1; justify-content: center; background: #f1f5f9; border:none;">إلغاء</button>
+        </div>
+        <canvas id="cameraCanvas" style="display:none;"></canvas>
+    </div>
+</div>
+
+<script>
+    let stream = null; let activeInputId = null; let currentOrderId = null;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const totalInp = document.getElementById('id_total_amount');
+        const paidInp = document.getElementById('id_paid_amount');
+        const remInp = document.getElementById('rem_calc');
+
+        // Apply classes to form inputs generated by Django
+        document.querySelectorAll('input, select, textarea').forEach(el => {
+            if (!el.classList.contains('archive-input') && !el.classList.contains('rem-highlight')) {
+                el.classList.add('form-input');
+                if (el.type === 'number' || el.name === 'total_amount' || el.name === 'paid_amount') {
+                    if (el.parentElement.classList.contains('financial-field')) el.classList.add('financial-input');
+                }
+            }
+        });
+
+        // Custom styling fixes for textarea
+        const descArea = document.getElementById('id_content_description');
+        if (descArea) { descArea.style.height = '100px'; descArea.placeholder = "اكتب تفاصيل المحتويات هنا..."; }
+
+        // --- Logic: Empty 0 values ---
+        if (totalInp && (totalInp.value == "0" || totalInp.value == "0.00")) totalInp.value = "";
+        if (paidInp && (paidInp.value == "0" || paidInp.value == "0.00")) paidInp.value = "";
+
+        // --- Logic: Auto Calculation ---
+        const calc = () => {
+            const t = parseFloat(totalInp.value) || 0;
+            const p = parseFloat(paidInp.value) || 0;
+            const diff = t - p;
+            remInp.value = diff.toFixed(2) + " ريال";
+            remInp.style.color = diff < 0 ? "#ef4444" : ""; // Red if negative
+        };
+        if (totalInp && paidInp) {
+            totalInp.addEventListener('input', calc);
+            paidInp.addEventListener('input', calc);
+            calc(); // Initial run
+        }
+
+        // --- Logic: Form Validation ---
+        const form = document.getElementById('orderForm');
+        form.addEventListener('submit', function (e) {
+            let errors = [];
+            const tVal = parseFloat(totalInp.value) || 0;
+            const pVal = parseFloat(paidInp.value) || 0;
+            const required = [
+                { id: 'id_sender_phone', name: 'رقم هاتف المرسل' },
+                { id: 'id_sender_name', name: 'اسم المرسل' },
+                { id: 'id_receiver_phone', name: 'رقم هاتف المستلم' },
+                { id: 'id_receiver_name', name: 'اسم المستلم' },
+                { id: 'destInp', name: 'مدينة الوصول' },
+                { id: 'id_total_amount', name: 'إجمالي المبلغ' }
+            ];
+
+            required.forEach(f => {
+                const el = document.getElementById(f.id);
+                if (!el || !el.value.trim()) {
+                    errors.push(`- حقل [${f.name}] مطلوب`);
+                    if (el) { el.style.boxShadow = '0 0 0 2px #ef4444'; el.classList.add('shake-anim'); setTimeout(() => el.classList.remove('shake-anim'), 500); }
+                } else {
+                    if (el) el.style.boxShadow = '';
+                }
+            });
+
+            if (tVal < 0 || pVal < 0) errors.push("- القيم المالية لا يمكن أن تكون سالبة");
+            if (pVal > tVal) errors.push("- المبلغ المدفوع أكبر من الإجمالي!");
+
+            if (errors.length > 0) {
+                e.preventDefault();
+                alert("تنبيه: يرجى استكمال البيانات التالية:\n\n" + errors.join('\n'));
+            }
+        });
+
+        // --- Logic: Auto Fill Names ---
+        const setupAutoFill = (phoneId, nameId) => {
+            const pInp = document.getElementById(phoneId);
+            const nInp = document.getElementById(nameId);
+            if (pInp && nInp) {
+                pInp.addEventListener('change', function () {
+                    const phone = this.value.trim();
+                    if (phone.length >= 7) {
+                        fetch(`/api/get-customer-name/?phone=${encodeURIComponent(phone)}`)
+                            .then(r => r.json())
+                            .then(data => {
+                                if (data.name) {
+                                    nInp.value = data.name;
+                                    nInp.style.backgroundColor = '#dcfce7';
+                                    setTimeout(() => nInp.style.backgroundColor = '#f8fafc', 1500);
+                                }
+                            });
+                    }
+                });
+            }
+        };
+        setupAutoFill('id_sender_phone', 'id_sender_name');
+        setupAutoFill('id_receiver_phone', 'id_receiver_name');
+
+        // --- Logic: Print Receipt on Success ---
+        {% if success_order_id %}
+        const printWin = window.open(`/orders/receipt/{{ success_order_id }}/`, '_blank');
+        if (!printWin) alert("تم الحفظ! (يرجى السماح بالنوافذ المنبثقة للطباعة)");
+        {% endif %}
+
+        // --- Logic: Search Archive ---
+        const sInp = document.getElementById('archiveSearch'), sDrop = document.getElementById('archiveDropdown'), sDef = document.getElementById('defaultOrders'), sRes = document.getElementById('searchResults');
+        sInp.addEventListener('focus', () => sDrop.style.display = 'block');
+        sInp.addEventListener('input', function () {
+            const query = this.value.trim();
+            if (query.length > 1) {
+                sDef.style.display = 'none';
+                fetch(`/api/search-orders/?q=${encodeURIComponent(query)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        sRes.innerHTML = '';
+                        data.results.forEach(o => {
+                            sRes.innerHTML += `<div class="suggestion-item" onclick="loadOrderData('${o.id}')">
+                            <i class="fa-solid fa-clock-rotate-left" style="color:#cbd5e1; margin-left:10px;"></i>
+                            <b>${o.order_number}</b> - ${o.sender_name} <span style="font-size:11px; float:left; color:#94a3b8;">${o.status}</span>
+                        </div>`;
+                        });
+                    });
+            } else { sDef.style.display = 'block'; sRes.innerHTML = ''; }
+        });
+
+        // --- Logic: City Dropdown ---
+        const dInp = document.getElementById('destInp'), dList = document.getElementById('destList');
+        if (dInp) {
+            dInp.addEventListener('focus', () => dList.style.display = 'block');
+            dInp.addEventListener('input', () => {
+                const filter = dInp.value.toLowerCase();
+                Array.from(dList.children).forEach(child => {
+                    if (child.classList.contains('suggestion-item')) {
+                        child.style.display = child.innerText.toLowerCase().includes(filter) ? 'block' : 'none';
+                    }
+                });
+            });
+        }
+        window.setCity = (c) => { dInp.value = c; dList.style.display = 'none'; };
+
+        // Close dropdowns on outside click
+        document.addEventListener('click', e => {
+            if (sInp && !sInp.contains(e.target) && !sDrop.contains(e.target)) sDrop.style.display = 'none';
+            if (dInp && !dInp.contains(e.target) && !dList.contains(e.target)) dList.style.display = 'none';
+        });
+    });
+
+    // --- Global Functions ---
+    function loadOrderData(id) {
+        if (!id) return;
+        fetch(`/api/get-order-details/?id=${id}`).then(r => r.json()).then(d => {
+            currentOrderId = d.id;
+            document.getElementById('order_id_field').value = d.id;
+
+            const fields = ['sender_phone', 'sender_name', 'receiver_phone', 'receiver_name', 'source_branch', 'packages_count', 'total_amount', 'paid_amount', 'content_description'];
+            fields.forEach(f => {
+                const el = document.getElementById('id_' + f);
+                if (el) el.value = d[f];
+            });
+            document.getElementById('destInp').value = d.destination_city;
+            document.getElementById('id_status').value = d.status;
+
+            document.getElementById('mainTitle').innerHTML = `تعديل الشحنة <span style="font-family:'Courier New'; color:var(--color-gold);">#${d.order_number}</span>`;
+            document.getElementById('editBadge').style.display = 'flex';
+            document.getElementById('actionToolbar').style.display = 'flex';
+
+            const t = parseFloat(d.total_amount) || 0;
+            const p = parseFloat(d.paid_amount) || 0;
+            document.getElementById('rem_calc').value = (t - p).toFixed(2) + " ريال";
+            document.getElementById('archiveDropdown').style.display = 'none';
+
+            // Show image links if exist
+            if (d.sender_id_image) { const l = document.getElementById('view_id_img'); l.href = d.sender_id_image; l.style.display = 'inline-flex'; }
+            if (d.shipment_image) { const l = document.getElementById('view_ship_img'); l.href = d.shipment_image; l.style.display = 'inline-flex'; }
+        });
+    }
+
+    function openCamera(id) {
+        activeInputId = id;
+        document.getElementById('cameraModal').style.display = 'flex';
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+            .then(s => { stream = s; document.getElementById('cameraVideo').srcObject = s; })
+            .catch(err => alert("لا يمكن الوصول للكاميرا: " + err));
+    }
+
+    function takePhoto() {
+        const v = document.getElementById('cameraVideo'), c = document.getElementById('cameraCanvas');
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        c.toBlob(b => {
+            const f = new File([b], "photo.jpg", { type: "image/jpeg" });
+            const dt = new DataTransfer(); dt.items.add(f);
+            document.getElementById(activeInputId).files = dt.files;
+            closeCamera();
+        }, 'image/jpeg');
+    }
+
+    function closeCamera() {
+        document.getElementById('cameraModal').style.display = 'none';
+        if (stream) stream.getTracks().forEach(t => t.stop());
+    }
+
+    function printReceipt() { if (currentOrderId) window.open(`/orders/receipt/${currentOrderId}/`, '_blank'); }
+    function deleteCurrent() { if (currentOrderId && confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) window.location.href = `/orders/delete/${currentOrderId}/`; }
+</script>
+{% endblock %}

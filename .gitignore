@@ -1,0 +1,39 @@
+# Flutter / Dart
+.dart_tool/
+.pub-cache/
+.packages
+.idea/
+.vscode/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+android/.gradle
+ios/Pods/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+pubspec.lock
+
+# Dart tool outputs
+*.log
+
+# macOS
+.DS_Store
+
+# Python / Django
+__pycache__/
+*.py[cod]
+*.sqlite3
+db.sqlite3
+venv/
+.venv/
+env/
+.env
+media/
+
+# IDE
+*.iml
+*.ipr
+*.iws
+
+# Build
+/.gradle/

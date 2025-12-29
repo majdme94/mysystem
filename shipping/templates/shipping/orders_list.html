@@ -1,0 +1,133 @@
+{% extends 'shipping/base.html' %}
+
+{% block content %}
+<div class="main-wrapper" style="max-width: 1400px; margin: 0 auto;">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bolder text-primary mb-1"><i class="fa-solid fa-layer-group me-2"></i> سجل الطلبات الشامل</h2>
+            <p class="text-muted mb-0">عرض وإدارة كافة الشحنات السابقة والحالية</p>
+        </div>
+        <a href="{% url 'new_order' %}" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm">
+            <i class="fa-solid fa-plus-circle me-1"></i> تسجيل شحنة جديدة
+        </a>
+    </div>
+
+    <!-- Orders Table Card -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
+            <span class="fw-bold text-muted text-uppercase" style="font-size: 13px; letter-spacing: 1px;">قائمة الشحنات
+                ({{ orders|length }})</span>
+
+            <!-- Simple Filter (Visual only for now, can be functional later) -->
+            <div class="d-flex gap-2">
+                <input type="text" placeholder="بحث سريع..." class="form-control form-control-sm border bg-light"
+                    style="width: 200px;">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 14px;">
+                <thead style="background: #f8fafc; color: #64748b; font-size: 13px;">
+                    <tr>
+                        <th class="py-3 ps-4">رقم البوليصة</th>
+                        <th class="py-3">المرسل / المستلم</th>
+                        <th class="py-3">الوجهة والفرع</th>
+                        <th class="py-3">المالية</th>
+                        <th class="py-3">الحالة</th>
+                        <th class="py-3">التاريخ</th>
+                        <th class="py-3 text-end pe-4">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white">
+                    {% for order in orders %}
+                    <tr style="cursor: pointer;"
+                        onclick="window.location.href='{% url 'new_order' %}?id={{ order.id }}'">
+                        <!-- Optional clickable row -->
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div
+                                    style="width: 40px; height: 40px; background: #e0f2fe; color: #0284c7; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                    <i class="fa-solid fa-box"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">#{{ order.order_number }}</div>
+                                    <div class="text-muted" style="font-size: 11px;">{{ order.packages_count }} قطع
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ order.sender_name }}</div>
+                            <div class="text-muted"><i class="fa-solid fa-arrow-left text-primary mx-1"
+                                    style="font-size: 10px;"></i> {{ order.receiver_name }}</div>
+                        </td>
+                        <td>
+                            <div class="badge bg-light text-dark border">{{ order.destination_city }}</div>
+                            <div class="text-muted mt-1" style="font-size: 11px;">{{ order.source_branch }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-bold">{{ order.total_amount }} ت.ر</div>
+                            {% if order.paid_amount >= order.total_amount %}
+                            <span class="text-success" style="font-size: 11px;"><i class="fa-solid fa-check-circle"></i>
+                                مدفوع</span>
+                            {% else %}
+                            <span class="text-danger" style="font-size: 11px;">متبقي: {{ order.remaining_amount
+                                }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if order.status == 'DELIVERED' %}
+                            <span
+                                class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3">تم
+                                التسليم</span>
+                            {% elif order.status == 'CANCELLED' %}
+                            <span
+                                class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3">ملغي</span>
+                            {% else %}
+                            <span
+                                class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3">في
+                                المخزن</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted">{{ order.created_at|date:"Y/m/d" }}</td>
+                        <td class="text-end pe-4">
+                            <a href="{% url 'receipt_view' order.id %}" target="_blank"
+                                class="btn btn-sm btn-light border shadow-sm" title="طباعة"
+                                onclick="event.stopPropagation();">
+                                <i class="fa-solid fa-print"></i>
+                            </a>
+                            <a href="{% url 'delete_order' order.id %}"
+                                class="btn btn-sm btn-light text-danger border shadow-sm" title="حذف"
+                                onclick="event.stopPropagation(); return confirm('تأكيد الحذف نهائياً؟');">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="text-muted opacity-50 mb-2"><i class="fa-solid fa-folder-open fa-3x"></i></div>
+                            <h5 class="text-muted">لا توجد بيانات للعرض</h5>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination (Static for visual) -->
+        <div class="card-footer bg-white py-3 border-top">
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm justify-content-center m-0">
+                    <li class="page-item disabled"><a class="page-link" href="#">السابق</a></li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">التالي</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+{% endblock %}

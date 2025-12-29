@@ -1,0 +1,338 @@
+{% extends 'shipping/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Stats Cards */
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
+        transition: 0.3s;
+        height: 100%;
+        border: 1px solid var(--color-border);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--color-primary);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-text-muted);
+    }
+
+    /* Theme Colors for Stats */
+    .stat-primary .stat-icon {
+        background: #eff6ff;
+        color: #3b82f6;
+    }
+
+    /* Blue */
+    .stat-success .stat-icon {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    /* Green */
+    .stat-warning .stat-icon {
+        background: #fffbeb;
+        color: #b45309;
+    }
+
+    /* Gold/Amber */
+    .stat-danger .stat-icon {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* Red */
+
+    /* Quick Action Search */
+    .search-hero {
+        background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+        border-radius: 24px;
+        padding: 40px;
+        color: white;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .search-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255, 215, 0, 0.15) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .search-box-wrapper {
+        background: white;
+        padding: 8px;
+        border-radius: 16px;
+        max-width: 600px;
+        margin: 25px auto 0;
+        display: flex;
+        gap: 8px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .main-search-input {
+        flex-grow: 1;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 12px;
+        outline: none;
+    }
+
+    .search-btn {
+        background: var(--color-accent);
+        color: var(--color-primary);
+        border: none;
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .search-btn:hover {
+        background: var(--color-accent-hover);
+        color: white;
+    }
+
+    /* Recent Orders Table */
+    .table-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        margin-top: 10px;
+    }
+
+    .table-header {
+        padding: 20px 30px;
+        border-bottom: 1px solid var(--color-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .table-title {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--color-primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .custom-table th {
+        background: #f8fafc;
+        padding: 15px 25px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #64748b;
+        text-align: right;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .custom-table td {
+        padding: 20px 25px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+        color: var(--color-text-main);
+        font-weight: 500;
+    }
+
+    .custom-table tr:hover {
+        background: #f8fafc;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-block;
+    }
+
+    /* Filter Section */
+    .filter-bar {
+        background: white;
+        padding: 15px 25px;
+        border-radius: 16px;
+        border: 1px solid var(--color-border);
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+    }
+
+    .date-inp {
+        padding: 8px 12px;
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+        outline: none;
+    }
+</style>
+
+<div style="max-width: 1300px; margin: 0 auto;">
+
+    <!-- Hero Search Section -->
+    <div class="search-hero">
+        <h2 style="font-weight: 800; margin-bottom: 10px;">إدارة الشحنات بذكاء وسرعة</h2>
+        <p style="opacity: 0.8;">ابحث عن أي شحنة باستخدام رقم البوليصة، اسم العميل، أو الهاتف</p>
+
+        <form action="{% url 'deliver_order' %}" method="get" class="search-box-wrapper">
+            <input type="text" name="q" class="main-search-input" placeholder="اكتب للبحث..." required>
+            <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i> بحث</button>
+        </form>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+        <span class="fw-bold text-muted"><i class="fa-solid fa-filter me-2"></i> تصفية الإحصائيات:</span>
+        <form method="get" class="d-flex gap-2 align-items-center flex-wrap">
+            <span class="text-muted text-small">من:</span>
+            <input type="date" name="start_date" value="{{ start_date }}" class="date-inp">
+            <span class="text-muted text-small">إلى:</span>
+            <input type="date" name="end_date" value="{{ end_date }}" class="date-inp">
+            <button type="submit" class="btn btn-sm btn-dark px-3 rounded-3 fw-bold">تحديث</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-sm btn-light px-3 rounded-3">مسح</a>
+        </form>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card stat-primary">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-value">{{ total_orders_count|default:"0" }}</div>
+                        <div class="stat-label">إجمالي الشحنات</div>
+                    </div>
+                    <div class="stat-icon"><i class="fa-solid fa-box-open"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-success">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-value">{{ total_revenue|default:"0.00" }} <small
+                                style="font-size:14px; opacity:0.7;">ريال</small></div>
+                        <div class="stat-label">الإيرادات المحصلة</div>
+                    </div>
+                    <div class="stat-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-danger">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-value">{{ total_remaining|default:"0.00" }} <small
+                                style="font-size:14px; opacity:0.7;">ريال</small></div>
+                        <div class="stat-label">المتبقي (آجل)</div>
+                    </div>
+                    <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders Table -->
+    <div class="table-card">
+        <div class="table-header">
+            <div class="table-title">
+                <i class="fa-solid fa-clock-rotate-left text-muted"></i>
+                أحدث العمليات المسجلة
+            </div>
+            <a href="{% url 'orders_list' %}" class="btn btn-sm btn-light rounded-pill px-3 fw-bold text-muted">عرض الكل
+                <i class="fa-solid fa-angle-left"></i></a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th width="15%">رقم البوليصة</th>
+                        <th width="25%">العميل المستلم</th>
+                        <th width="15%">الحالة</th>
+                        <th width="20%">المبلغ الإجمالي</th>
+                        <th width="25%">تاريخ التسجيل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in orders %}
+                    <tr>
+                        <td style="font-family: 'Courier New', monospace; font-weight:700; color:var(--color-primary);">
+                            #{{ item.order_number }}</td>
+                        <td>
+                            <div class="fw-bold">{{ item.receiver_name }}</div>
+                            <div class="text-muted" style="font-size: 11px;">{{ item.receiver_city }}</div>
+                        </td>
+                        <td>
+                            {% if item.status == 'DELIVERED' %}
+                            <span class="status-badge" style="background:#dcfce7; color:#166534">تم التسليم</span>
+                            {% elif item.status == 'CANCELLED' %}
+                            <span class="status-badge" style="background:#fee2e2; color:#991b1b">ملغي</span>
+                            {% else %}
+                            <span class="status-badge" style="background:#fef9c3; color:#854d0e">في المخزن</span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-bold">{{ item.total_amount }} ريال</td>
+                        <td class="text-muted">{{ item.created_at|date:"Y-m-d h:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-clipboard-list fa-3x mb-3 text-light"></i><br>
+                            لا توجد أي شحنات مسجلة في هذا النطاق الزمني
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

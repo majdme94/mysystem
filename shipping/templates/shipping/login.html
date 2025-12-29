@@ -1,0 +1,59 @@
+{% extends 'shipping/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+
+    <div class="card p-5 border-0"
+        style="width: 100%; max-width: 450px; background: white; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+        <!-- Logo Icon -->
+        <div class="text-center mb-4">
+            <div
+                style="width: 70px; height: 70px; background: #fef3c7; color: #d97706; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 15px;">
+                <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <h3 class="fw-bolder" style="color: var(--color-primary);">تسجيل الدخول</h3>
+            <p class="text-muted" style="font-size: 14px;">أدخل بياناتك للوصول إلى النظام</p>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-danger py-2 text-center rounded-3" style="font-size: 13px;">
+            <i class="fa-solid fa-circle-exclamation me-1"></i> {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}"> {% csrf_token %}
+
+            <div class="mb-4">
+                <label class="form-label text-muted fw-bold" style="font-size: 13px;">اسم المستخدم</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0" style="color: #94a3b8;"><i
+                            class="fa-solid fa-user"></i></span>
+                    <input type="text" name="username" class="form-control form-control-lg bg-light border-0"
+                        placeholder="username" required style="font-size: 15px; font-weight: 500;">
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label text-muted fw-bold" style="font-size: 13px;">كلمة المرور</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0" style="color: #94a3b8;"><i
+                            class="fa-solid fa-key"></i></span>
+                    <input type="password" name="password" class="form-control form-control-lg bg-light border-0"
+                        placeholder="••••••••" required style="font-size: 15px;">
+                </div>
+            </div>
+
+            <button type="submit" class="btn w-100 py-3 shadow-sm mt-2"
+                style="background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light)); color: white; font-weight:800; font-size: 16px; border-radius: 12px; transition: 0.3s;">
+                دخول للنظام <i class="fa-solid fa-arrow-left me-2"></i>
+            </button>
+
+            <div class="text-center mt-4">
+                <small class="text-muted" style="font-size: 12px;">مكتب المري للشحن © 2025</small>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
