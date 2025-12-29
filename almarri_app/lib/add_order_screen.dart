@@ -109,12 +109,13 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
     setState(() => _isLoading = true);
 
     // 1. Prepare Data
+    final destinationCity = _selectedCity ?? _city.text;
     final formData = {
       'sender_name': _senderName.text,
       'sender_phone': _senderPhone.text,
       'receiver_name': _receiverName.text,
       'receiver_phone': _receiverPhone.text,
-      'destination_city': _city.text,
+      'destination_city': destinationCity,
       'source_branch': _branch.text,
       'packages_count': _packagesCount.text,
       'content_description': _description.text,
@@ -141,7 +142,7 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
           'status': _status,
           'total_amount': double.tryParse(_totalAmount.text) ?? 0.0,
           'paid_amount': double.tryParse(_paidAmount.text) ?? 0.0,
-          'destination_city': _city.text,
+          'destination_city': destinationCity,
           'is_synced': 0,
         });
 
@@ -186,7 +187,7 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
       request.fields['sender_phone'] = _senderPhone.text;
       request.fields['receiver_name'] = _receiverName.text;
       request.fields['receiver_phone'] = _receiverPhone.text;
-      request.fields['destination_city'] = _city.text;
+      request.fields['destination_city'] = destinationCity;
       request.fields['source_branch'] = _branch.text;
       request.fields['packages_count'] = _packagesCount.text;
       request.fields['content_description'] = _description.text;
@@ -425,29 +426,59 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
         ),
         const SizedBox(height: 10),
         const SizedBox(height: 10),
-        // City selector: use dropdown when cities loaded, otherwise fallback to text input
+        // City selector: use autocomplete when cities loaded, otherwise fallback to text input
         _cities.isNotEmpty
-            ? DropdownButtonFormField<String>(
-                value:
-                    _selectedCity ??
-                    (_city.text.isNotEmpty ? _city.text : null),
-                decoration: InputDecoration(
-                  labelText: 'مدينة الوصول',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFFf8fafc),
-                ),
-                items: _cities
-                    .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                    .toList(),
-                onChanged: (v) {
-                  setState(() {
-                    _selectedCity = v;
-                    _city.text = v ?? '';
+            ? Autocomplete<String>(
+                optionsBuilder: (TextEditingValue textEditingValue) {
+                  if (textEditingValue.text == '') {
+                    // show all when empty to allow quick pick
+                    return _cities;
+                  }
+                  return _cities.where((String option) {
+                    return option.toLowerCase().contains(
+                      textEditingValue.text.toLowerCase(),
+                    );
                   });
                 },
+                initialValue: TextEditingValue(
+                  text: _selectedCity ?? _city.text ?? '',
+                ),
+                onSelected: (String selection) {
+                  setState(() {
+                    _selectedCity = selection;
+                    _city.text = selection;
+                  });
+                },
+                fieldViewBuilder:
+                    (
+                      context,
+                      textEditingController,
+                      focusNode,
+                      onFieldSubmitted,
+                    ) {
+                      // keep controller binding with existing _city controller
+                      textEditingController.text = _city.text;
+                      textEditingController
+                          .selection = TextSelection.fromPosition(
+                        TextPosition(offset: textEditingController.text.length),
+                      );
+                      textEditingController.addListener(() {
+                        _city.text = textEditingController.text;
+                      });
+                      return TextField(
+                        controller: textEditingController,
+                        focusNode: focusNode,
+                        decoration: InputDecoration(
+                          labelText: 'مدينة الوصول',
+                          prefixIcon: const Icon(Icons.location_city),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          filled: true,
+                          fillColor: const Color(0xFFf8fafc),
+                        ),
+                      );
+                    },
               )
             : _CustomTextField(
                 label: 'مدينة الوصول',
