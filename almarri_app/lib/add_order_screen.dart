@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:image/image.dart' as img_pkg;
 import 'services/database_helper.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,6 +49,39 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
   final Color _colorBg = const Color(0xFFf1f5f9);
 
   final ImagePicker _picker = ImagePicker();
+
+  // Compress native file to bytes using flutter_image_compress
+  Future<Uint8List?> _compressFileToBytes(String path,
+      {int quality = 85, int minWidth = 800}) async {
+    try {
+      final result = await FlutterImageCompress.compressWithFile(
+        path,
+        quality: quality,
+        minWidth: minWidth,
+      );
+      return result != null ? Uint8List.fromList(result) : null;
+    } catch (e) {
+      print('❌ compressFileToBytes error: $e');
+      return null;
+    }
+  }
+
+  // Compress raw bytes (web) using the pure-Dart image package
+  Uint8List _compressBytesWeb(Uint8List input,
+      {int quality = 85, int maxWidth = 1200}) {
+    try {
+      final img = img_pkg.decodeImage(input);
+      if (img == null) return input;
+      final resized = img.width > maxWidth
+          ? img_pkg.copyResize(img, width: maxWidth)
+          : img;
+      final jpg = img_pkg.encodeJpg(resized, quality: quality);
+      return Uint8List.fromList(jpg);
+    } catch (e) {
+      print('❌ compressBytesWeb error: $e');
+      return input;
+    }
+  }
 
   @override
   void initState() {

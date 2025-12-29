@@ -13,6 +13,8 @@ dependencies:
   # إضافة مكتبة الاتصال بالسيرفر
   http: ^1.1.0
   image_picker: ^1.0.4
+  flutter_image_compress: ^1.1.0
+  image: ^4.0.17
   google_fonts: ^6.1.0
   shared_preferences: ^2.2.0
 
