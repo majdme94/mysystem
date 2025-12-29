@@ -78,11 +78,26 @@ class SyncService {
          }
        });
 
-       // Add Files if paths exist
-       if (data['sender_id_image_path'] != null && data['sender_id_image_path'].toString().isNotEmpty) {
+       // Add Files: support both path (native) and base64 bytes (web)
+       if (data['sender_id_image_base64'] != null && data['sender_id_image_base64'].toString().isNotEmpty) {
+         try {
+           final bytes = base64Decode(data['sender_id_image_base64']);
+           request.files.add(http.MultipartFile.fromBytes('sender_id_image', bytes, filename: 'sender_id.jpg'));
+         } catch (e) {
+           print('❌ Failed to decode sender image bytes: $e');
+         }
+       } else if (data['sender_id_image_path'] != null && data['sender_id_image_path'].toString().isNotEmpty) {
          request.files.add(await http.MultipartFile.fromPath('sender_id_image', data['sender_id_image_path']));
        }
-       if (data['shipment_image_path'] != null && data['shipment_image_path'].toString().isNotEmpty) {
+
+       if (data['shipment_image_base64'] != null && data['shipment_image_base64'].toString().isNotEmpty) {
+         try {
+           final bytes = base64Decode(data['shipment_image_base64']);
+           request.files.add(http.MultipartFile.fromBytes('shipment_image', bytes, filename: 'shipment.jpg'));
+         } catch (e) {
+           print('❌ Failed to decode shipment image bytes: $e');
+         }
+       } else if (data['shipment_image_path'] != null && data['shipment_image_path'].toString().isNotEmpty) {
          request.files.add(await http.MultipartFile.fromPath('shipment_image', data['shipment_image_path']));
        }
 

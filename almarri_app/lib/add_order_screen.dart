@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -33,6 +34,8 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
   String _status = 'RECEIVED';
   File? _senderIdImage;
   File? _shipmentImage;
+  Uint8List? _senderIdBytes;
+  Uint8List? _shipmentBytes;
   bool _isLoading = false;
   List<String> _cities = [];
   String? _selectedCity;
@@ -83,16 +86,20 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
     if (photo != null) {
       // Logic for Web Support: Web doesn't support File(path)
       if (kIsWeb) {
-        // For web, we usually upload bytes. For now, we'll keep it simple:
-        // Proper web support requires changing the upload logic to use MultipartFile.fromBytes
-        // This is a placeholder to prevent the app from crashing on selection.
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              '⚠️ رفع الصور غير مدعوم بالكامل في نسخة الويب حالياً',
-            ),
-          ),
-        );
+        try {
+          final bytes = await photo.readAsBytes();
+          setState(() {
+            if (isSenderId) {
+              _senderIdBytes = bytes;
+            } else {
+              _shipmentBytes = bytes;
+            }
+          });
+        } catch (e) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('⚠️ خطأ بقراءة الصورة على الويب: $e')),
+          );
+        }
       } else {
         setState(() {
           if (isSenderId) {
@@ -124,6 +131,13 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
       'paid_amount': _paidAmount.text,
       'sender_id_image_path': _senderIdImage?.path,
       'shipment_image_path': _shipmentImage?.path,
+      // When on web we include base64 payload to allow sync later
+      'sender_id_image_base64': _senderIdBytes != null
+          ? base64Encode(_senderIdBytes!)
+          : null,
+      'shipment_image_base64': _shipmentBytes != null
+          ? base64Encode(_shipmentBytes!)
+          : null,
     };
 
     // 2. Check Connectivity
@@ -196,21 +210,42 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
       request.fields['paid_amount'] = _paidAmount.text;
 
       // Files
-      if (_senderIdImage != null) {
-        request.files.add(
-          await http.MultipartFile.fromPath(
-            'sender_id_image',
-            _senderIdImage!.path,
-          ),
-        );
-      }
-      if (_shipmentImage != null) {
-        request.files.add(
-          await http.MultipartFile.fromPath(
-            'shipment_image',
-            _shipmentImage!.path,
-          ),
-        );
+      if (kIsWeb) {
+        if (_senderIdBytes != null) {
+          request.files.add(
+            http.MultipartFile.fromBytes(
+              'sender_id_image',
+              _senderIdBytes!,
+              filename: 'sender_id.jpg',
+            ),
+          );
+        }
+        if (_shipmentBytes != null) {
+          request.files.add(
+            http.MultipartFile.fromBytes(
+              'shipment_image',
+              _shipmentBytes!,
+              filename: 'shipment.jpg',
+            ),
+          );
+        }
+      } else {
+        if (_senderIdImage != null) {
+          request.files.add(
+            await http.MultipartFile.fromPath(
+              'sender_id_image',
+              _senderIdImage!.path,
+            ),
+          );
+        }
+        if (_shipmentImage != null) {
+          request.files.add(
+            await http.MultipartFile.fromPath(
+              'shipment_image',
+              _shipmentImage!.path,
+            ),
+          );
+        }
       }
 
       var streamResponse = await request.send();
